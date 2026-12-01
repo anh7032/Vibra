@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Vibra",
+    "slug": "vibra",
+    "scheme": "vibra",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b0a10",
+    "android": {
+      "package": "app.vibra.karaoke",
+      "permissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "ios": {
+      "bundleIdentifier": "app.vibra.karaoke"
+    },
+    "plugins": [
+      [
+        "react-native-audio-api",
+        {
+          "iosMicrophonePermission": "Vibra cần micro để nghe bạn hát và đo cao độ.",
+          "androidPermissions": ["android.permission.RECORD_AUDIO"],
+          "androidForegroundService": false
+        }
+      ]
+    ]
+  }
+}

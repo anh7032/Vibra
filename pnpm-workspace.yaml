@@ -1,0 +1,8 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+minimumReleaseAgeExclude:
+  - react-native-audio-api@1.0.2
+
+# React Native / Expo resolve native modules from a flat node_modules.
+nodeLinker: hoisted
