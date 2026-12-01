@@ -32,6 +32,20 @@ describe("MedianSmoother", () => {
     expect(s.push(220)).toBe(220);
   });
 
+  it("holds the last pitch through a short dropout, then lets go", () => {
+    const s = new MedianSmoother(3, 2);
+    s.push(220);
+    expect(s.push(null)).toBe(220);
+    expect(s.push(null)).toBe(220);
+    expect(s.push(null)).toBeNull();
+    expect(s.push(300)).toBe(300);
+  });
+
+  it("does not invent a pitch when nothing was sung yet", () => {
+    const s = new MedianSmoother(3, 5);
+    expect(s.push(null)).toBeNull();
+  });
+
   it("resets on silence", () => {
     const s = new MedianSmoother(3);
     s.push(100);

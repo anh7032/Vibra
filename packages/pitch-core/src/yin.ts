@@ -31,7 +31,9 @@ const DEFAULTS: Required<YinOptions> = {
   threshold: 0.15,
   minFrequency: 70,
   maxFrequency: 1100,
-  minRms: 0.01,
+  // Android's "unprocessed" mic input has no automatic gain, so singing a
+  // forearm away from the phone can sit around 0.005-0.01 RMS.
+  minRms: 0.004,
   maxAperiodicity: 0.35,
 };
 

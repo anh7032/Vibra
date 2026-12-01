@@ -1,6 +1,12 @@
 import { PitchTrace } from "./PitchTrace";
 import { useMicPitch } from "./useMicPitch";
 
+function levelText(db: number | undefined): string {
+  if (db === undefined) return "—";
+  if (!Number.isFinite(db)) return "im lặng";
+  return `${db.toFixed(0)} dB${db < -48 ? " · nhỏ quá" : ""}`;
+}
+
 function CentsMeter({ cents }: { cents: number | null }) {
   const clamped = cents === null ? 0 : Math.max(-50, Math.min(50, cents));
   const inTune = cents !== null && Math.abs(cents) <= 10;
@@ -69,6 +75,7 @@ export function App() {
         <span>Độ trễ đầu vào <b>{mic.stats ? `${mic.stats.baseLatencyMs.toFixed(1)} ms` : "—"}</b></span>
         <span>YIN mỗi khung <b>{mic.stats ? `${mic.stats.analysisMs.toFixed(2)} ms` : "—"}</b></span>
         <span>Khung/giây <b>{mic.stats ? mic.stats.fps.toFixed(0) : "—"}</b></span>
+        <span>Mức âm vào (to nhất) <b>{levelText(mic.stats?.peakDb)}</b></span>
       </footer>
     </main>
   );

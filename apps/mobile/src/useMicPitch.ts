@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AudioManager, AudioRecorder } from "react-native-audio-api";
-import { MedianSmoother, detectPitch, noteInfo, type NoteInfo } from "@vibra/pitch-core";
+import { MedianSmoother, detectPitch, noteInfo, rms, type NoteInfo } from "@vibra/pitch-core";
 
 export type MicStatus = "idle" | "starting" | "listening" | "denied" | "error";
 
@@ -17,6 +17,8 @@ export interface SpikeStats {
   analysisMs: number;
   /** Native callbacks delivered per second. */
   callbacksPerSecond: number;
+  /** Loudest frame of the last second, in dBFS (0 = clipping, below -48 = treated as silence). */
+  peakDb: number;
 }
 
 const FRAME_SIZE = 2048;
@@ -63,7 +65,8 @@ export function useMicPitch() {
     // "unprocessed" skips Android's voice-call AGC/noise suppression, which bends pitch.
     const r = new AudioRecorder({ androidInputPreset: "unprocessed" });
     const ring = new Float32Array(FRAME_SIZE);
-    const smoother = new MedianSmoother(5);
+    // Hold ~85 ms (4 callbacks) across dropouts so a sung note stays one line.
+    const smoother = new MedianSmoother(5, 4);
     const samples: PitchSample[] = [];
     let filled = 0;
     let costTotal = 0;
@@ -72,6 +75,7 @@ export function useMicPitch() {
     let windowStart = Date.now();
     let lastUi = 0;
     let lastRate = SAMPLE_RATE;
+    let peak = 0;
 
     const subscribed = r.onAudioReady(
       { sampleRate: SAMPLE_RATE, bufferLength: BUFFER_LENGTH, channelCount: 1 },
@@ -94,9 +98,10 @@ export function useMicPitch() {
         const estimate = detectPitch(ring, lastRate);
         costTotal += performance.now() - t0;
         analysed++;
+        peak = Math.max(peak, rms(ring));
 
         const now = Date.now();
-        const smoothed = smoother.push(estimate && estimate.clarity > 0.8 ? estimate.frequency : null);
+        const smoothed = smoother.push(estimate && estimate.clarity > 0.7 ? estimate.frequency : null);
         samples.push({ time: now, frequency: smoothed });
         while (samples.length > 0 && now - samples[0]!.time > HISTORY_MS) samples.shift();
 
@@ -112,7 +117,9 @@ export function useMicPitch() {
             bufferLength: chunk.length,
             analysisMs: analysed ? costTotal / analysed : 0,
             callbacksPerSecond: (callbacks * 1000) / (now - windowStart),
+            peakDb: peak > 0 ? 20 * Math.log10(peak) : -Infinity,
           });
+          peak = 0;
           costTotal = 0;
           analysed = 0;
           callbacks = 0;

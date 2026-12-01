@@ -38,7 +38,8 @@ export function PitchTrace({ history, active }: Props) {
       ctx.clearRect(0, 0, w, h);
 
       const gutter = 44;
-      const y = (midi: number) => h - ((midi - LOW_MIDI) / (HIGH_MIDI - LOW_MIDI)) * h;
+      const pad = 12; // keeps the top and bottom labels inside the chart
+      const y = (midi: number) => h - pad - ((midi - LOW_MIDI) / (HIGH_MIDI - LOW_MIDI)) * (h - 2 * pad);
 
       // Semitone grid; natural notes brighter, C rows labelled with the octave.
       ctx.font = "500 10px 'JetBrains Mono', monospace";

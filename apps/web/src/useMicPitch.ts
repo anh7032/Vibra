@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MedianSmoother, detectPitch, noteInfo, type NoteInfo } from "@vibra/pitch-core";
+import { MedianSmoother, detectPitch, noteInfo, rms, type NoteInfo } from "@vibra/pitch-core";
 
 export type MicStatus = "idle" | "starting" | "listening" | "denied" | "error";
 
@@ -18,6 +18,8 @@ export interface SpikeStats {
   analysisMs: number;
   /** Frames analysed per second. */
   fps: number;
+  /** Loudest frame of the last second, in dBFS. */
+  peakDb: number;
 }
 
 export interface MicPitch {
@@ -69,11 +71,13 @@ export function useMicPitch(): MicPitch {
       source.connect(analyser);
 
       const frame = new Float32Array(FRAME_SIZE);
-      const smoother = new MedianSmoother(5);
+      // Hold ~80 ms (5 frames at 60 fps) across dropouts so a sung note stays one line.
+      const smoother = new MedianSmoother(5, 5);
       let raf = 0;
       let costTotal = 0;
       let frames = 0;
       let windowStart = performance.now();
+      let peak = 0;
 
       const tick = () => {
         raf = requestAnimationFrame(tick);
@@ -83,8 +87,9 @@ export function useMicPitch(): MicPitch {
         const t1 = performance.now();
         costTotal += t1 - t0;
         frames++;
+        peak = Math.max(peak, rms(frame));
 
-        const smoothed = smoother.push(estimate && estimate.clarity > 0.8 ? estimate.frequency : null);
+        const smoothed = smoother.push(estimate && estimate.clarity > 0.7 ? estimate.frequency : null);
         const samples = history.current;
         samples.push({ time: t1, frequency: smoothed });
         while (samples.length > 0 && t1 - samples[0]!.time > HISTORY_MS) samples.shift();
@@ -98,7 +103,9 @@ export function useMicPitch(): MicPitch {
             baseLatencyMs: (context.baseLatency ?? 0) * 1000,
             analysisMs: costTotal / frames,
             fps: (frames * 1000) / (t1 - windowStart),
+            peakDb: peak > 0 ? 20 * Math.log10(peak) : -Infinity,
           });
+          peak = 0;
           costTotal = 0;
           frames = 0;
           windowStart = t1;

@@ -9,6 +9,8 @@ const LOW_MIDI = 40; // E2
 const HIGH_MIDI = 84; // C6
 const WINDOW_MS = 6000;
 const GUTTER = 40;
+/** Vertical breathing room so the top and bottom labels are not clipped. */
+const PAD = 12;
 const NAMES = ["Đô", "", "Rê", "", "Mi", "Fa", "", "Son", "", "La", "", "Si"];
 
 export function PitchTrace({ history }: { history: PitchSample[] }) {
@@ -16,7 +18,7 @@ export function PitchTrace({ history }: { history: PitchSample[] }) {
   const onLayout = (e: LayoutChangeEvent) =>
     setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
 
-  const y = (midi: number) => size.h - ((midi - LOW_MIDI) / (HIGH_MIDI - LOW_MIDI)) * size.h;
+  const y = (midi: number) => size.h - PAD - ((midi - LOW_MIDI) / (HIGH_MIDI - LOW_MIDI)) * (size.h - 2 * PAD);
 
   const grid = useMemo(() => {
     const rows = [];

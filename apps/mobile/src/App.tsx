@@ -8,6 +8,12 @@ import { useMicPitch } from "./useMicPitch";
 const SERIF = Platform.select({ android: "serif", ios: "Georgia", default: "serif" });
 const MONO = Platform.select({ android: "monospace", ios: "Menlo", default: "monospace" });
 
+function levelText(db: number | undefined): string {
+  if (db === undefined) return "—";
+  if (!Number.isFinite(db)) return "im lặng";
+  return `${db.toFixed(0)} dB${db < -48 ? " · nhỏ quá" : ""}`;
+}
+
 function CentsMeter({ cents }: { cents: number | null }) {
   const clamped = cents === null ? 0 : Math.max(-50, Math.min(50, cents));
   const inTune = cents !== null && Math.abs(cents) <= 10;
@@ -107,6 +113,7 @@ export function App() {
           <Stat label="Mẫu mỗi lần gọi" value={s ? String(s.bufferLength) : "—"} />
           <Stat label="YIN mỗi khung" value={s ? `${s.analysisMs.toFixed(2)} ms` : "—"} />
           <Stat label="Lần gọi/giây" value={s ? s.callbacksPerSecond.toFixed(0) : "—"} />
+          <Stat label="Mức âm vào (to nhất)" value={levelText(s?.peakDb)} />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -115,7 +122,8 @@ export function App() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  shell: { padding: 16, paddingTop: 40, gap: 24 },
+  // Android draws edge-to-edge, so leave room for the status bar and the 3-button nav bar.
+  shell: { padding: 16, paddingTop: 40, paddingBottom: 96, gap: 24 },
   top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   brand: { fontFamily: SERIF, fontWeight: "700", fontSize: 26, color: colors.accent },
   badge: {
