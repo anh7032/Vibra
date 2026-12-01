@@ -60,9 +60,14 @@ export function App() {
         {listening ? (
           <button className="btn btn-ghost" onClick={mic.stop}>Dừng</button>
         ) : (
-          <button className="btn" onClick={() => void mic.start()} disabled={mic.status === "starting"}>
-            {mic.status === "starting" ? "Đang mở micro…" : "Bật micro"}
-          </button>
+          <>
+            <button className="btn" onClick={() => void mic.start()} disabled={mic.status === "starting"}>
+              {mic.status === "starting" ? "Đang mở micro…" : "Bật micro"}
+            </button>
+            <p className="action-hint">
+              Bấm để cấp quyền micro rồi hát hoặc ngân một nốt — âm thanh chỉ xử lý trên máy bạn.
+            </p>
+          </>
         )}
       </div>
 
