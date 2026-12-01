@@ -5,9 +5,14 @@
     "scheme": "vibra",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0b0a10",
     "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0b0a10"
+      },
       "package": "app.vibra.karaoke",
       "permissions": [
         "android.permission.RECORD_AUDIO"
@@ -27,7 +32,14 @@
           "androidForegroundService": false
         }
       ],
-      "expo-splash-screen"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#0b0a10"
+        }
+      ]
     ],
     "extra": {
       "eas": {
