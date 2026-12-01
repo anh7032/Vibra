@@ -1,4 +1,5 @@
 import { PitchTrace } from "./PitchTrace";
+import { ReferenceTone } from "./ReferenceTone";
 import { useMicPitch } from "./useMicPitch";
 
 function levelText(db: number | undefined): string {
@@ -64,6 +65,8 @@ export function App() {
           </button>
         )}
       </div>
+
+      <ReferenceTone />
 
       {mic.status === "denied" && (
         <p className="notice">Trình duyệt đang chặn micro. Bấm biểu tượng ổ khóa cạnh địa chỉ trang, cho phép Micro, rồi thử lại.</p>
