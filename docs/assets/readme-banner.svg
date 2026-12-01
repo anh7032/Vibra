@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-label="Vibra — Hát đúng từng nốt. Karaoke chấm điểm theo cao độ.">
+  <defs>
+    <radialGradient id="glow" cx="0.28" cy="0.1" r="0.8">
+      <stop offset="0" stop-color="#e8c47a" stop-opacity="0.16"/>
+      <stop offset="0.6" stop-color="#e8c47a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f3d79c"/>
+      <stop offset="1" stop-color="#d9a94f"/>
+    </linearGradient>
+    <linearGradient id="trace" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8c47a" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#e8c47a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#e8c47a" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="400" fill="#0b0a10"/>
+  <rect width="1280" height="400" fill="url(#glow)"/>
+
+  <!-- faint note grid, like the app's pitch trace -->
+  <g stroke="#f4efe6" stroke-opacity="0.05" stroke-width="1">
+    <line x1="0" y1="300" x2="1280" y2="300"/>
+    <line x1="0" y1="324" x2="1280" y2="324"/>
+    <line x1="0" y1="348" x2="1280" y2="348"/>
+    <line x1="0" y1="372" x2="1280" y2="372"/>
+  </g>
+  <g fill="#8fd6a8" fill-opacity="0.18">
+    <rect x="120" y="340" width="150" height="10" rx="5"/>
+    <rect x="300" y="316" width="120" height="10" rx="5"/>
+    <rect x="450" y="292" width="200" height="10" rx="5"/>
+    <rect x="690" y="316" width="140" height="10" rx="5"/>
+    <rect x="860" y="340" width="180" height="10" rx="5"/>
+    <rect x="1070" y="316" width="130" height="10" rx="5"/>
+  </g>
+  <path d="M120 346 C190 344 240 348 280 340 S320 318 360 321 S420 318 440 310 S500 296 560 297 S640 300 660 306 S700 322 760 321 S820 320 840 330 S900 346 960 345 S1040 344 1060 334 S1120 320 1200 321"
+        fill="none" stroke="url(#trace)" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- logo mark -->
+  <g transform="translate(112 98) scale(0.5)">
+    <rect width="256" height="256" rx="64" fill="#14121c"/>
+    <rect x="1.5" y="1.5" width="253" height="253" rx="62.5" fill="none" stroke="#2e2a3b" stroke-width="3"/>
+    <path d="M40 140 C60 140 64 84 88 84 S112 172 136 172 S160 108 180 108 S204 140 216 140"
+          fill="none" stroke="url(#wave)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="216" cy="140" r="14" fill="#8fd6a8"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="268" y="210" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="132" font-weight="700"
+        letter-spacing="-4" fill="#e8c47a">Vibra</text>
+
+  <!-- tagline -->
+  <g font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" text-anchor="end">
+    <text x="1168" y="148" font-size="44" font-weight="700" fill="#f4efe6">Hát đúng từng nốt.</text>
+    <text x="1168" y="196" font-size="27" fill="#b9b2c6">Karaoke chấm điểm theo cao độ</text>
+    <text x="1168" y="232" font-size="27" fill="#b9b2c6">trên web và Android</text>
+  </g>
+</svg>

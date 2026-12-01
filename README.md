@@ -1,5 +1,15 @@
 # Vibra
 
+![Vibra — Hát đúng từng nốt. Karaoke chấm điểm theo cao độ trên web và Android](docs/assets/readme-banner.svg)
+
+[![CI](https://github.com/anh7032/Vibra/actions/workflows/ci.yml/badge.svg)](https://github.com/anh7032/Vibra/actions/workflows/ci.yml)
+![Status](https://img.shields.io/badge/status-spike%20T12%2F2026-e8c47a)
+![Android](https://img.shields.io/badge/Android-dev%20build-3DDC84?logo=android&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+
 **[English](#english) · [Tiếng Việt](#tiếng-việt)**
 
 ---
