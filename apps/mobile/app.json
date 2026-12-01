@@ -9,7 +9,9 @@
     "backgroundColor": "#0b0a10",
     "android": {
       "package": "app.vibra.karaoke",
-      "permissions": ["android.permission.RECORD_AUDIO"]
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "ios": {
       "bundleIdentifier": "app.vibra.karaoke"
@@ -19,10 +21,18 @@
         "react-native-audio-api",
         {
           "iosMicrophonePermission": "Vibra cần micro để nghe bạn hát và đo cao độ.",
-          "androidPermissions": ["android.permission.RECORD_AUDIO"],
+          "androidPermissions": [
+            "android.permission.RECORD_AUDIO"
+          ],
           "androidForegroundService": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5181c81c-aa3c-45c2-bd48-28b23b54544f"
+      }
+    },
+    "owner": "anh7032"
   }
 }
