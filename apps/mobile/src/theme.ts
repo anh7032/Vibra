@@ -4,7 +4,7 @@ export const colors = {
   bgRaised: "#14121c",
   ink: "#f4efe6",
   inkSoft: "#b9b2c6",
-  inkFaint: "#6f6880",
+  inkFaint: "#857d97",
   accent: "#e8c47a",
   accentInk: "#1a1408",
   good: "#8fd6a8",
