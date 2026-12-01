@@ -26,7 +26,8 @@
           ],
           "androidForegroundService": false
         }
-      ]
+      ],
+      "expo-splash-screen"
     ],
     "extra": {
       "eas": {
