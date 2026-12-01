@@ -214,3 +214,35 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .meter-needle, .btn { transition: none; }
 }
+
+.reference {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reference-title {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reference-note {
+  padding: 10px 18px;
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.reference-note[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
