@@ -23,6 +23,31 @@ describe("notes", () => {
   it("measures an octave as 1200 cents", () => {
     expect(centsBetween(880, 440)).toBeCloseTo(1200, 6);
   });
+
+  it("names the lowest and highest notes the app uses", () => {
+    expect(noteInfo(82.41)).toMatchObject({ letter: "E", solfege: "Mi", octave: 2, midi: 40 });
+    expect(noteInfo(1046.5)).toMatchObject({ letter: "C", solfege: "Đô", octave: 6, midi: 84 });
+  });
+
+  it("keeps cents within [-50, 50] from 80 to 1000 Hz", () => {
+    const frequencies = Array.from({ length: 200 }, (_, i) => 80 + (i * 920) / 199);
+    for (const frequency of frequencies) {
+      const { cents } = noteInfo(frequency);
+      expect(cents).toBeGreaterThanOrEqual(-50);
+      expect(cents).toBeLessThanOrEqual(50);
+    }
+  });
+
+  it("tunes A4 to 442 Hz when asked", () => {
+    const info = noteInfo(442, 442);
+    expect(info).toMatchObject({ letter: "A", solfege: "La", octave: 4, midi: 69 });
+    expect(info.cents).toBeCloseTo(0, 6);
+  });
+
+  it("names sharp notes in letters and Vietnamese solfège", () => {
+    expect(noteInfo(466.16)).toMatchObject({ letter: "A#", solfege: "La#", octave: 4, midi: 70 });
+    expect(noteInfo(277.18)).toMatchObject({ letter: "C#", solfege: "Đô#", octave: 4, midi: 61 });
+  });
 });
 
 describe("MedianSmoother", () => {
@@ -51,5 +76,14 @@ describe("MedianSmoother", () => {
     s.push(100);
     expect(s.push(null)).toBeNull();
     expect(s.push(300)).toBe(300);
+  });
+
+  it("returns the median of three values and starts over after reset", () => {
+    const s = new MedianSmoother(3);
+    s.push(100);
+    s.push(200);
+    expect(s.push(300)).toBe(200);
+    s.reset();
+    expect(s.push(50)).toBe(50);
   });
 });
