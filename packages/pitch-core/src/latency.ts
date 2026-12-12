@@ -15,13 +15,24 @@ export interface OnsetOptions {
   ratio?: number;
   /** ...and at least this loud in absolute terms (full scale = 1). */
   minLevel?: number;
+  /** ...and at least this fraction of the loudest sound in the recording. */
+  relative?: number;
+  /**
+   * Listen only around this frequency (Hz), where `makeClick` puts its energy;
+   * 0 turns the filter off. A knock on the phone or room noise then cannot
+   * drown the clicks or raise the bar above them.
+   */
+  bandHz?: number;
 }
 
 const ONSET_DEFAULTS: Required<OnsetOptions> = {
   hopMs: 0.5,
   refractoryMs: 250,
   ratio: 8,
-  minLevel: 0.02,
+  // Android's unprocessed mic input is quiet; the relative bar does most of the work.
+  minLevel: 0.0005,
+  relative: 0.25,
+  bandHz: 2000,
 };
 
 /**
@@ -31,6 +42,7 @@ const ONSET_DEFAULTS: Required<OnsetOptions> = {
  */
 export function detectOnsets(samples: ArrayLike<number>, sampleRate: number, options: OnsetOptions = {}): number[] {
   const o = { ...ONSET_DEFAULTS, ...options };
+  if (o.bandHz > 0) samples = bandpass(samples, sampleRate, o.bandHz, 2);
   const hop = Math.max(1, Math.round((o.hopMs / 1000) * sampleRate));
   const hops = Math.floor(samples.length / hop);
   if (hops === 0) return [];
@@ -47,7 +59,8 @@ export function detectOnsets(samples: ArrayLike<number>, sampleRate: number, opt
 
   const sorted = Float32Array.from(peaks).sort();
   const background = sorted[Math.floor(sorted.length / 2)]!;
-  const threshold = Math.max(o.minLevel, background * o.ratio);
+  const loudest = sorted[sorted.length - 1]!;
+  const threshold = Math.max(o.minLevel, background * o.ratio, loudest * o.relative);
   const refractory = Math.round((o.refractoryMs / 1000) * sampleRate);
 
   const onsets: number[] = [];
@@ -62,6 +75,28 @@ export function detectOnsets(samples: ArrayLike<number>, sampleRate: number, opt
     blockedUntil = at + refractory;
   }
   return onsets;
+}
+
+/** Biquad band-pass with 0 dB gain at `centre` (RBJ cookbook). */
+function bandpass(x: ArrayLike<number>, sampleRate: number, centre: number, q: number): Float32Array {
+  const w = (2 * Math.PI * centre) / sampleRate;
+  const alpha = Math.sin(w) / (2 * q);
+  const a0 = 1 + alpha;
+  const b0 = alpha / a0;
+  const a1 = (-2 * Math.cos(w)) / a0;
+  const a2 = (1 - alpha) / a0;
+  const y = new Float32Array(x.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const xi = x[i]!;
+    const yi = b0 * xi - b0 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = xi;
+    y2 = y1;
+    y1 = yi;
+    y[i] = yi;
+  }
+  return y;
 }
 
 /**
@@ -110,15 +145,22 @@ export function summarizeLatencies(delays: (number | null)[]): LatencySummary | 
   };
 }
 
-/** A 3 ms click: a short burst of decaying noise is easy to hear and to detect. */
-export function makeClick(sampleRate: number, durationMs = 3, seed = 7): Float32Array {
+/**
+ * A 10 ms, 2 kHz tone burst with an instant attack. Small phone speakers barely
+ * reproduce a broadband noise click, but 2 kHz is right where they are loudest.
+ */
+export function makeClick(sampleRate: number, durationMs = 10, frequency = 2000): Float32Array {
   const n = Math.max(1, Math.round((durationMs / 1000) * sampleRate));
   const out = new Float32Array(n);
-  let s = seed;
   for (let i = 0; i < n; i++) {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    const noise = (s / 4294967296) * 2 - 1;
-    out[i] = 0.9 * noise * (1 - i / n);
+    out[i] = 0.9 * Math.sin((2 * Math.PI * frequency * i) / sampleRate) * (1 - i / n);
   }
   return out;
+}
+
+/** Peak level in dBFS (0 = full scale). */
+export function peakDb(samples: ArrayLike<number>): number {
+  let peak = 0;
+  for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]!));
+  return peak > 0 ? 20 * Math.log10(peak) : -Infinity;
 }

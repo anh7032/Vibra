@@ -30,6 +30,18 @@ describe("detectOnsets", () => {
     expect(onsets).toHaveLength(2);
   });
 
+  it("finds very quiet clicks, as an unprocessed phone mic hears them", () => {
+    expect(detectOnsets(recording(2, [0.4, 1.4], 0.01), SR)).toHaveLength(2);
+  });
+
+  it("still finds the clicks when the phone gets bumped in between", () => {
+    const signal = recording(3, [0.5, 1.5, 2.5], 0.05);
+    // A loud 60 Hz knock, ten times louder than the clicks.
+    for (let i = 0; i < 0.05 * SR; i++) signal[Math.round(1 * SR) + i]! += 0.6 * Math.sin((2 * Math.PI * 60 * i) / SR);
+    const onsets = detectOnsets(signal, SR).map((i) => i / SR);
+    for (const t of [0.5, 1.5, 2.5]) expect(onsets.some((o) => Math.abs(o - t) < 0.001)).toBe(true);
+  });
+
   it("reports nothing for steady noise alone", () => {
     expect(detectOnsets(recording(1, [], 0, noise(4096, 0.05)), SR)).toEqual([]);
   });

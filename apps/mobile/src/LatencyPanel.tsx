@@ -52,8 +52,14 @@ export function LatencyPanel({ disabled }: { disabled: boolean }) {
           <Row label="Dao động giữa các lần" value={`±${(s.spreadMs / 2).toFixed(1)} ms`} />
           <Row label="Thấp nhất – cao nhất" value={`${s.minMs.toFixed(0)}–${s.maxMs.toFixed(0)} ms`} />
           <Row label="Nghe được" value={`${s.count}/${s.count + s.missed} tiếng`} />
-          <Row label="Sai số mốc đồng hồ" value={`±${test.result.anchorUncertaintyMs.toFixed(1)} ms`} />
           <Row label="Thư viện tự báo" value={`${test.result.reportedMs.toFixed(0)} ms`} />
+        </View>
+      )}
+      {test.phase === "done" && test.result && (
+        <View style={styles.result}>
+          <Row label="Tiếng to nhất micro nghe" value={`${test.result.peakDb.toFixed(0)} dB`} />
+          <Row label="Mẫu nhận được / mong đợi" value={`${test.result.framesPct.toFixed(1)} %`} />
+          <Row label="Lệch so với mốc cũ" value={`${test.result.anchorShiftMs.toFixed(0)} ms`} />
         </View>
       )}
     </View>
