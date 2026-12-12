@@ -1,6 +1,7 @@
 import { Linking, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useKeepAwake } from "expo-keep-awake";
+import { LatencyPanel } from "./LatencyPanel";
 import { PitchTrace } from "./PitchTrace";
 import { colors } from "./theme";
 import { useMicPitch } from "./useMicPitch";
@@ -115,6 +116,8 @@ export function App() {
           <Stat label="Lần gọi/giây" value={s ? s.callbacksPerSecond.toFixed(0) : "—"} />
           <Stat label="Mức âm vào (to nhất)" value={levelText(s?.peakDb)} />
         </View>
+
+        <LatencyPanel disabled={listening || mic.status === "starting"} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -32,11 +32,19 @@ Bản web trên laptop (01/12/2026, nốt giả từ oscillator): 48 kHz, YIN kh
 
 ## 3. Độ trễ (T3)
 
-| Đường ra | Độ trễ đo được |
-|---|---|
-| Loa ngoài | |
-| Tai nghe dây | |
-| Tai nghe Bluetooth | |
+Đo bằng mục **Đo độ trễ loa → micro** ở cuối màn hình (web và Android). App phát 8 tiếng "tíc" cách nhau 1 giây,
+nghe lại qua micro, rồi lấy trung vị khoảng cách giữa lúc phát và lúc nghe thấy. Mỗi đường ra đo 3 lần, ghi lần ở giữa.
+
+- **Dao động**: nửa khoảng tứ phân vị giữa 8 tiếng. Con số nhỏ nghĩa là độ trễ ổn định, bù được bằng một hằng số.
+- **Sai số mốc** (chỉ Android): micro và loa chạy hai đồng hồ riêng. App đọc đồng hồ loa ngay trước và sau khi bật micro,
+  nên mọi con số của lần đo đó có thể lệch tối đa chừng này. Nếu nó lớn hơn ~10 ms, cần cách nối đồng hồ khác.
+
+| Thiết bị · đường ra | Trung vị | Dao động | Sai số mốc | Thư viện tự báo |
+|---|---|---|---|---|
+| Android · loa ngoài | | | | |
+| Android · tai nghe dây | | | | |
+| Android · Bluetooth | | | | |
+| Web (Chrome laptop) · loa | | | — | |
 
 ## Kết luận M1
 
