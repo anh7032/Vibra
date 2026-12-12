@@ -25,27 +25,41 @@ Giọng thật: hát một nốt giữ 3 giây, nốt có nhảy không? _(ghi n
 
 | Preset micro | Tần số mẫu | Mẫu mỗi lần gọi | Lần gọi/giây | YIN mỗi khung |
 |---|---|---|---|---|
-| `unprocessed` | | | | |
+| `unprocessed` | 48 kHz | 1024 | ~54 | ~2,5 ms |
 | `voiceRecognition` | | | | |
 
 Bản web trên laptop (01/12/2026, nốt giả từ oscillator): 48 kHz, YIN khoảng 1,7–2,2 ms mỗi khung, 30–60 khung mỗi giây.
 
 ## 3. Độ trễ (T3)
 
-Đo bằng mục **Đo độ trễ loa → micro** ở cuối màn hình (web và Android). App phát 8 tiếng "tíc" cách nhau 1 giây,
-nghe lại qua micro, rồi lấy trung vị khoảng cách giữa lúc phát và lúc nghe thấy. Mỗi đường ra đo 3 lần, ghi lần ở giữa.
+Đo bằng mục **Đo độ trễ loa → micro** ở cuối màn hình (web và Android). App phát 8 tiếng "bíp" 2 kHz dài 10 ms, cách nhau
+1 giây, nghe lại qua micro (lọc dải quanh 2 kHz để tiếng va chạm không làm nhiễu), rồi lấy trung vị độ trễ của 8 tiếng.
 
-- **Dao động**: nửa khoảng tứ phân vị giữa 8 tiếng. Con số nhỏ nghĩa là độ trễ ổn định, bù được bằng một hằng số.
-- **Sai số mốc** (chỉ Android): micro và loa chạy hai đồng hồ riêng. App đọc đồng hồ loa ngay trước và sau khi bật micro,
-  nên mọi con số của lần đo đó có thể lệch tối đa chừng này. Nếu nó lớn hơn ~10 ms, cần cách nối đồng hồ khác.
+Trên Android, loa (`AudioContext`) và micro (`AudioRecorder`) chạy hai đồng hồ riêng. App so cả hai với đồng hồ hệ thống
+suốt lần đo rồi lấy khoảng cách nhỏ nhất. Cách đọc đồng hồ một lần lúc bật micro bị lệch 85–155 ms nên đã bỏ.
 
-| Thiết bị · đường ra | Trung vị | Dao động | Sai số mốc | Thư viện tự báo |
-|---|---|---|---|---|
-| Android · loa ngoài | | | | |
-| Android · tai nghe dây | | | | |
-| Android · Bluetooth | | | | |
-| Web (Chrome laptop) · loa | | | — | |
+Kết quả ngày 12/12/2026, mỗi đường ra đo 3 lần liền nhau (lần 1 là lần mở âm thanh đầu tiên):
+
+| Thiết bị · đường ra | Lần 1 | Lần 2 | Lần 3 | Dao động trong một lần | Nghe được | Thư viện tự báo |
+|---|---|---|---|---|---|---|
+| Android · loa ngoài | 139 ms | 108 ms | 105 ms | ±0,1 ms | 8/8 | 32–36 ms |
+| Android · tai nghe dây | 237 ms | 101 ms | 100 ms | ±0,2 ms | 8/8 | 48–49 ms |
+| Android · Bluetooth | _chưa đo, không có thiết bị_ | | | | | |
+| Web (Chrome laptop) · loa | _chưa đo_ | | | | | |
+
+Nhận xét:
+
+- **Trong một lần mở âm thanh, độ trễ gần như đứng yên** (±0,2 ms giữa 8 tiếng). Đây là điều quan trọng nhất cho việc chấm điểm.
+- **Giữa các lần mở thì độ trễ đổi**, khoảng 100–110 ms khi đã ổn định, nhưng lần mở đầu tiên cao hơn 30–140 ms.
+  Vì vậy không thể lưu một con số cố định cho mỗi máy.
+- Con số thư viện tự báo (32–49 ms) chỉ là một phần đường đi, thấp hơn thực tế khoảng 2–3 lần, nên không dùng được để bù.
 
 ## Kết luận M1
 
-_(Giữ Expo + react-native-audio-api, hay đổi? Vì sao?)_
+**Giữ Expo + react-native-audio-api** (tạm chốt 12/12/2026; bảng độ chính xác ở mục 1 vẫn chờ đo, #5).
+
+- Hiệu năng đủ: 48 kHz, 1024 mẫu mỗi lần gọi, khoảng 54 lần gọi mỗi giây, YIN khoảng 2,5 ms mỗi khung trên luồng JS.
+- Độ trễ khứ hồi khoảng 100–110 ms, đứng yên trong một phiên. Mức này bù được, không cần viết lại phần âm thanh bằng native.
+- Hệ quả cho thiết kế chấm điểm (M2): mỗi phiên hát, máy chấm tự dò độ lệch thời gian tốt nhất giữa giọng hát và giai điệu
+  (tìm trong khoảng 0–300 ms), dùng 105 ms làm điểm bắt đầu. Không lưu cứng độ trễ theo máy.
+- Trước mỗi bài nên mở sẵn âm thanh vài trăm ms (phát im lặng) để tránh lần mở đầu tiên bị trễ thêm.
