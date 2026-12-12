@@ -1,3 +1,4 @@
+import { LatencyTest } from "./LatencyTest";
 import { PitchTrace } from "./PitchTrace";
 import { ReferenceTone } from "./ReferenceTone";
 import { useMicPitch } from "./useMicPitch";
@@ -72,6 +73,8 @@ export function App() {
       </div>
 
       <ReferenceTone />
+
+      <LatencyTest />
 
       {mic.status === "denied" && (
         <p className="notice">Trình duyệt đang chặn micro. Bấm biểu tượng ổ khóa cạnh địa chỉ trang, cho phép Micro, rồi thử lại.</p>
