@@ -2,6 +2,7 @@
 
 ![Vibra — Hát đúng từng nốt. Karaoke chấm điểm theo cao độ trên web và Android](docs/assets/readme-banner.svg)
 
+[![Web app](https://img.shields.io/badge/web%20app-vibra--flax.vercel.app-e8c47a?logo=vercel&logoColor=white)](https://vibra-flax.vercel.app)
 [![CI](https://github.com/anh7032/Vibra/actions/workflows/ci.yml/badge.svg)](https://github.com/anh7032/Vibra/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-spike%20T12%2F2026-e8c47a)
 ![Android](https://img.shields.io/badge/Android-dev%20build-3DDC84?logo=android&logoColor=white)
@@ -20,6 +21,7 @@
 pitch in real time, and (soon) scores you against the melody of the song.
 
 **Status:** December 2026 spike: a live note meter on the web and on Android, sharing one pitch engine.
+Try it in the browser: **[vibra-flax.vercel.app](https://vibra-flax.vercel.app)**.
 One-year plan: [docs/ROADMAP.md](docs/ROADMAP.md) (in Vietnamese).
 
 ### Layout
@@ -67,7 +69,8 @@ thời gian thực, và (sắp tới) chấm điểm bằng cách so với giai 
 hát lệch.
 
 **Trạng thái:** đang ở giai đoạn thử nghiệm kỹ thuật tháng 12/2026: máy đo nốt chạy trên web và Android,
-dùng chung một lõi đo cao độ. Lộ trình một năm: [docs/ROADMAP.md](docs/ROADMAP.md).
+dùng chung một lõi đo cao độ. Dùng thử ngay trên trình duyệt: **[vibra-flax.vercel.app](https://vibra-flax.vercel.app)**.
+Lộ trình một năm: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Cấu trúc
 
