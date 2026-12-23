@@ -5,5 +5,7 @@ export type { NoteInfo } from "./notes";
 export { MedianSmoother } from "./smoothing";
 export { detectOnsets, matchLatencies, summarizeLatencies, makeClick, peakDb } from "./latency";
 export type { OnsetOptions, LatencySummary } from "./latency";
-export { MELODY_FORMAT, MelodyError, melodyTimeline, parseMelody } from "./melody";
+export { MELODY_FORMAT, MelodyError, fitRange, melodyTimeline, parseMelody } from "./melody";
 export type { Melody, MelodyNote, TimedNote } from "./melody";
+export { readMidi } from "./midi";
+export type { MidiPart } from "./midi";

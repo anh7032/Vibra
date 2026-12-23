@@ -107,3 +107,15 @@ export function melodyTimeline(melody: Melody): TimedNote[] {
     lyric: n.lyric ?? "",
   }));
 }
+
+/** Move the whole song by octaves until it fits `low`..`high`, or return null if it is too wide. */
+export function fitRange(melody: Melody, low: number, high: number): Melody | null {
+  const pitches = melody.notes.map((n) => n.midi);
+  const lowest = pitches.reduce((a, b) => Math.min(a, b));
+  const highest = pitches.reduce((a, b) => Math.max(a, b));
+  let shift = 0;
+  while (lowest + shift < low) shift += 12;
+  while (highest + shift > high) shift -= 12;
+  if (lowest + shift < low) return null;
+  return shift === 0 ? melody : { ...melody, notes: melody.notes.map((n) => ({ ...n, midi: n.midi + shift })) };
+}
