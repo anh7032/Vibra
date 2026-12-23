@@ -25,10 +25,10 @@ Nguyên tắc:
 
 | Tuần | Việc | Chứng minh | Trạng thái |
 |---|---|---|---|
-| **T1** 30/11–06/12 | `pitch-core` (YIN, tên nốt, cent, làm mượt) + máy đo nốt web + máy đo nốt Expo; CI; deploy web lên Vercel; cài dev build lên điện thoại | `pnpm test` xanh; URL Vercel; ảnh app chạy trên máy | đang làm (code xong 01/12) |
-| **T2** 07–13/12 | Đo trên điện thoại thật: so nốt với app tuner khác bằng 10 nốt piano; so preset `unprocessed` và `voiceRecognition`; ghi CPU và số lần gọi mỗi giây | Bảng số đo trong `docs/SPIKE.md` | chưa làm |
-| **T3** 14–20/12 | Đo độ trễ bằng vòng lặp: phát tiếng "tíc", micro bắt lại, tính độ trễ cho loa ngoài, tai nghe dây, Bluetooth. Web chuyển sang AudioWorklet. **Chốt M1** | Bảng độ trễ; quyết định ghi vào `docs/DECISIONS.md` | chưa làm |
-| **T4** 21–27/12 | Định dạng giai điệu `vibra-melody/1` (JSON) + bài mẫu đầu tiên viết tay (dân ca, hết bản quyền); vẽ thanh nốt chuẩn chạy ngang | Unit test đọc file giai điệu; ảnh màn hình | chưa làm |
+| **T1** 30/11–06/12 | `pitch-core` (YIN, tên nốt, cent, làm mượt) + máy đo nốt web + máy đo nốt Expo; CI; deploy web lên Vercel; cài dev build lên điện thoại | `pnpm test` xanh; URL Vercel; ảnh app chạy trên máy | xong |
+| **T2** 07–13/12 | Đo trên điện thoại thật: so nốt với app tuner khác bằng 10 nốt piano; so preset `unprocessed` và `voiceRecognition`; ghi CPU và số lần gọi mỗi giây | Bảng số đo trong `docs/SPIKE.md` | xong 23/12 (chưa so với tuner khác và `voiceRecognition`) |
+| **T3** 14–20/12 | Đo độ trễ bằng vòng lặp: phát tiếng "tíc", micro bắt lại, tính độ trễ cho loa ngoài, tai nghe dây, Bluetooth. Web chuyển sang AudioWorklet. **Chốt M1** | Bảng độ trễ; quyết định ghi vào `docs/DECISIONS.md` | đo xong, chốt M1 trong `docs/SPIKE.md`; chưa đo Bluetooth, web chưa chuyển sang AudioWorklet |
+| **T4** 21–27/12 | Định dạng giai điệu `vibra-melody/1` (JSON) + bài mẫu đầu tiên viết tay (dân ca, hết bản quyền); vẽ thanh nốt chuẩn chạy ngang | Unit test đọc file giai điệu; ảnh màn hình | xong 23/12 (web) |
 | **T5** 28/12–03/01 | Dự phòng, ôn thi | — | — |
 
 ## Các tháng sau

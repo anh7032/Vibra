@@ -1,19 +1,24 @@
 import { useEffect, useRef } from "react";
 import { frequencyToMidi } from "@vibra/pitch-core";
 import type { PitchSample } from "./useMicPitch";
+import type { RunningSong } from "./useSong";
 
-const LOW_MIDI = 40; // E2
-const HIGH_MIDI = 84; // C6
+export const LOW_MIDI = 40; // E2
+export const HIGH_MIDI = 84; // C6
 const WINDOW_MS = 6000;
+/** Where "now" sits while a song runs, leaving room on the right for the notes to come. */
+const PLAYHEAD = 0.35;
 const NAMES = ["Đô", "", "Rê", "", "Mi", "Fa", "", "Son", "", "La", "", "Si"];
 
 interface Props {
   history: React.RefObject<PitchSample[]>;
+  song: React.RefObject<RunningSong | null>;
+  /** Hides the hint once there is something to look at. */
   active: boolean;
 }
 
-/** Scrolling piano-roll of the sung pitch over the last six seconds. */
-export function PitchTrace({ history, active }: Props) {
+/** Six seconds of scrolling piano-roll: the sung pitch, over the song's notes when one is running. */
+export function PitchTrace({ history, song, active }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -59,9 +64,37 @@ export function PitchTrace({ history, active }: Props) {
         }
       }
 
-      // The trace: newest sample at the right edge.
-      const samples = history.current ?? [];
       const now = performance.now();
+      const running = song.current;
+      const nowX = running ? gutter + PLAYHEAD * (w - gutter) : w;
+      const x = (time: number) => nowX - ((now - time) / WINDOW_MS) * (w - gutter);
+
+      if (running) {
+        const barHeight = Math.max(6, y(0) - y(1));
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(gutter, 0, w - gutter, h);
+        ctx.clip();
+        ctx.font = "500 13px Inter, system-ui, sans-serif";
+        for (const n of running.notes) {
+          const left = x(running.startedAt + n.startMs);
+          const right = x(running.startedAt + n.endMs);
+          if (right < gutter || left > w) continue;
+          const isNow = left <= nowX && right > nowX;
+          ctx.fillStyle = color(isNow ? "--note-now" : "--note");
+          ctx.beginPath();
+          ctx.roundRect(left + 1, y(n.midi) - barHeight / 2, Math.max(2, right - left - 2), barHeight, barHeight / 2);
+          ctx.fill();
+          ctx.fillStyle = color(isNow ? "--ink" : "--ink-soft");
+          ctx.fillText(n.lyric, left + 2, y(n.midi) - barHeight / 2 - 10);
+        }
+        ctx.fillStyle = color("--ink-faint");
+        ctx.fillRect(Math.round(nowX), 0, 1, h);
+        ctx.restore();
+      }
+
+      // The trace: newest sample at "now".
+      const samples = history.current ?? [];
       ctx.strokeStyle = color("--accent");
       ctx.lineWidth = 3;
       ctx.lineCap = "round";
@@ -71,14 +104,14 @@ export function PitchTrace({ history, active }: Props) {
       ctx.beginPath();
       let pen = false;
       for (const s of samples) {
-        const x = w - ((now - s.time) / WINDOW_MS) * (w - gutter);
-        if (s.frequency === null || x < gutter) {
+        const px = x(s.time);
+        if (s.frequency === null || px < gutter) {
           pen = false;
           continue;
         }
         const py = y(frequencyToMidi(s.frequency));
-        if (pen) ctx.lineTo(x, py);
-        else ctx.moveTo(x, py);
+        if (pen) ctx.lineTo(px, py);
+        else ctx.moveTo(px, py);
         pen = true;
       }
       ctx.stroke();
@@ -86,7 +119,7 @@ export function PitchTrace({ history, active }: Props) {
     };
     draw();
     return () => cancelAnimationFrame(raf);
-  }, [history]);
+  }, [history, song]);
 
   return (
     <div className="trace">

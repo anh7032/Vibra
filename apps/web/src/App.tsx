@@ -1,7 +1,9 @@
 import { LatencyTest } from "./LatencyTest";
 import { PitchTrace } from "./PitchTrace";
 import { ReferenceTone } from "./ReferenceTone";
+import { SongPicker } from "./SongPicker";
 import { useMicPitch } from "./useMicPitch";
+import { useSong } from "./useSong";
 
 function levelText(db: number | undefined): string {
   if (db === undefined) return "—";
@@ -34,6 +36,7 @@ function CentsMeter({ cents }: { cents: number | null }) {
 
 export function App() {
   const mic = useMicPitch();
+  const song = useSong();
   const listening = mic.status === "listening";
 
   return (
@@ -55,7 +58,9 @@ export function App() {
         <CentsMeter cents={mic.note?.cents ?? null} />
       </section>
 
-      <PitchTrace history={mic.history} active={listening} />
+      <PitchTrace history={mic.history} song={song.running} active={listening || song.playing} />
+
+      <SongPicker song={song} />
 
       <div className="actions">
         {listening ? (
