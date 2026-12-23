@@ -10,6 +10,12 @@ const NOTES = [
 ] as const;
 
 const FADE_SECONDS = 0.02;
+/**
+ * Harmonic levels (fundamental first). A bare sine below ~250 Hz is close to
+ * silent on laptop speakers; overtones like a plucked string's make every note
+ * audible while the pitch stays the fundamental.
+ */
+const HARMONICS = [1, 0.6, 0.4, 0.25, 0.15, 0.1];
 const VOLUME = 0.2;
 
 interface Tone {
@@ -50,7 +56,8 @@ export function ReferenceTone() {
 
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    oscillator.type = "sine";
+    const imag = new Float32Array([0, ...HARMONICS]);
+    oscillator.setPeriodicWave(context.createPeriodicWave(new Float32Array(imag.length), imag));
     oscillator.frequency.value = frequency;
     gain.gain.setValueAtTime(0, context.currentTime);
     gain.gain.linearRampToValueAtTime(VOLUME, context.currentTime + FADE_SECONDS);
