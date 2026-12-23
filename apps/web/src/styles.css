@@ -294,6 +294,7 @@ body {
 .song .notice, .song-hint, .song-part { width: 100%; }
 .song-hint { margin: 0; font-size: 13px; color: var(--ink-faint); }
 .song-part { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-soft); }
+.song-part input { width: 20px; height: 20px; accent-color: var(--accent); }
 .song-part select {
   min-height: 44px;
   max-width: 100%;

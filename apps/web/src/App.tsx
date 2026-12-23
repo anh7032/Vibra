@@ -60,7 +60,7 @@ export function App() {
 
       <PitchTrace history={mic.history} song={song.running} active={listening || song.playing} />
 
-      <SongPicker song={song} />
+      <SongPicker song={song} mic={mic} />
 
       <div className="actions">
         {listening ? (

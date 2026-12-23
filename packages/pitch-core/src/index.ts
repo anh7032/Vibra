@@ -9,3 +9,5 @@ export { MELODY_FORMAT, MelodyError, fitRange, melodyTimeline, parseMelody } fro
 export type { Melody, MelodyNote, TimedNote } from "./melody";
 export { readMidi } from "./midi";
 export type { MidiPart } from "./midi";
+export { transcribe } from "./transcribe";
+export type { SungSample } from "./transcribe";
