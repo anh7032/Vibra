@@ -18,7 +18,7 @@
 ## English
 
 **Sing into your phone, see every note you hit.** Vibra listens through the microphone, detects your
-pitch in real time, and (soon) scores you against the melody of the song.
+pitch in real time, and scores you against the melody of the song (web only for now).
 
 **Status:** December 2026 spike: a live note meter on the web and on Android, sharing one pitch engine.
 Try it in the browser: **[vibra-flax.vercel.app](https://vibra-flax.vercel.app)**.
@@ -65,8 +65,8 @@ Songs a user uploads stay private to that user.
 ## Tiếng Việt
 
 **Hát vào điện thoại, thấy ngay từng nốt bạn hát.** Vibra nghe giọng bạn qua micro, đo cao độ theo
-thời gian thực, và (sắp tới) chấm điểm bằng cách so với giai điệu gốc của bài hát, chỉ ra câu nào bạn
-hát lệch.
+thời gian thực, và chấm điểm bằng cách so với giai điệu của bài hát, chỉ ra câu nào bạn
+hát lệch (hiện mới có trên web).
 
 **Trạng thái:** đang ở giai đoạn thử nghiệm kỹ thuật tháng 12/2026: máy đo nốt chạy trên web và Android,
 dùng chung một lõi đo cao độ. Dùng thử ngay trên trình duyệt: **[vibra-flax.vercel.app](https://vibra-flax.vercel.app)**.

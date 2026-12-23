@@ -287,6 +287,24 @@ body {
   gap: 10px 16px;
 }
 
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.score-number { margin: 0; font: 700 64px/1 "Fraunces", Georgia, serif; color: var(--accent); }
+.score-number span { font-size: 20px; color: var(--ink-faint); }
+.score-detail { flex: 1 1 220px; color: var(--ink-soft); }
+.score-detail p { margin: 0 0 4px; }
+.score-detail b { color: var(--ink); }
+.score-detail ul { margin: 0; padding-left: 20px; }
+
 .song-title { margin: 0; color: var(--ink-soft); }
 .song-title b { font-weight: 600; color: var(--ink); }
 .song-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -294,7 +312,8 @@ body {
 .song .notice, .song-hint, .song-part { width: 100%; }
 .song-hint { margin: 0; font-size: 13px; color: var(--ink-faint); }
 .song-part { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-soft); }
-.song-part input { width: 20px; height: 20px; accent-color: var(--accent); }
+.song-sound { flex-wrap: nowrap; }
+.song-part input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
 .song-part select {
   min-height: 44px;
   max-width: 100%;

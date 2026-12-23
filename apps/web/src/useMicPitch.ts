@@ -39,8 +39,8 @@ export interface MicPitch {
 
 const FRAME_SIZE = 2048;
 const HISTORY_MS = 6000;
-/** About ten minutes at 60 fps; a forgotten recording must not fill the memory. */
-const MAX_RECORDED = 36_000;
+/** A forgotten recording must not fill the memory. */
+const MAX_RECORDED_MS = 20 * 60_000;
 
 export function useMicPitch(): MicPitch {
   const [status, setStatus] = useState<MicStatus>("idle");
@@ -99,7 +99,8 @@ export function useMicPitch(): MicPitch {
         const samples = history.current;
         const sample = { time: t1, frequency: smoothed };
         samples.push(sample);
-        if (recording.current && recording.current.length < MAX_RECORDED) recording.current.push(sample);
+        const list = recording.current;
+        if (list && t1 - (list[0]?.time ?? t1) < MAX_RECORDED_MS) list.push(sample);
         while (samples.length > 0 && t1 - samples[0]!.time > HISTORY_MS) samples.shift();
 
         setFrequency(smoothed);

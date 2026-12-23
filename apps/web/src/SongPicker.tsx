@@ -49,7 +49,7 @@ export function SongPicker({ song, mic }: { song: ReturnType<typeof useSong>; mi
           type="button"
           className="btn btn-ghost song-btn"
           disabled={recording}
-          onClick={() => (song.playing ? song.stop() : void song.play())}
+          onClick={() => (song.playing ? song.finish() : void song.play())}
         >
           {song.playing ? "Dừng bài" : "Chạy bài"}
         </button>
@@ -91,7 +91,7 @@ export function SongPicker({ song, mic }: { song: ReturnType<typeof useSong>; mi
           </select>
         </label>
       )}
-      <label className="song-part">
+      <label className="song-part song-sound">
         <input type="checkbox" checked={song.sound} onChange={(e) => song.toggleSound(e.target.checked)} />
         Phát tiếng giai điệu (nên đeo tai nghe, không thì micro nghe luôn tiếng này)
       </label>

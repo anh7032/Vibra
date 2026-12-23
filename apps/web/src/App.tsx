@@ -1,6 +1,7 @@
 import { LatencyTest } from "./LatencyTest";
 import { PitchTrace } from "./PitchTrace";
 import { ReferenceTone } from "./ReferenceTone";
+import { ScoreCard } from "./ScoreCard";
 import { SongPicker } from "./SongPicker";
 import { useMicPitch } from "./useMicPitch";
 import { useSong } from "./useSong";
@@ -36,7 +37,7 @@ function CentsMeter({ cents }: { cents: number | null }) {
 
 export function App() {
   const mic = useMicPitch();
-  const song = useSong();
+  const song = useSong(mic.recording);
   const listening = mic.status === "listening";
 
   return (
@@ -59,6 +60,8 @@ export function App() {
       </section>
 
       <PitchTrace history={mic.history} song={song.running} active={listening || song.playing} />
+
+      {song.result && <ScoreCard result={song.result} />}
 
       <SongPicker song={song} mic={mic} />
 
