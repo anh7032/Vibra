@@ -6,10 +6,13 @@ import {
   melodyTimeline,
   parseMelody,
   readMidi,
+  transcribe,
   type Melody,
   type MidiPart,
+  type SungSample,
   type TimedNote,
 } from "@vibra/pitch-core";
+import { playGuide } from "./guide";
 import { HIGH_MIDI, LOW_MIDI } from "./PitchTrace";
 
 /** Time to get ready between pressing play and the first note. */
@@ -30,28 +33,58 @@ export function useSong() {
   const [part, setPart] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** True for a melody made by singing, until another song is opened: it exists only in this tab. */
+  const [recorded, setRecorded] = useState(false);
+  const [sound, setSound] = useState(true);
+  const soundRef = useRef(true);
+  const audio = useRef<{ context: AudioContext; volume: GainNode } | null>(null);
+  /** Counts play and stop, so a slow start notices that it was cancelled. */
+  const run = useRef(0);
   const running = useRef<RunningSong | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
   const stop = useCallback(() => {
+    run.current++;
     window.clearTimeout(timer.current);
+    void audio.current?.context.close();
+    audio.current = null;
     running.current = null;
     setPlaying(false);
   }, []);
 
-  const play = useCallback(() => {
-    window.clearTimeout(timer.current);
+  const play = useCallback(async () => {
+    stop();
+    const mine = run.current;
+    setPlaying(true);
     const notes = melodyTimeline(melody);
+    const context = new AudioContext();
+    audio.current = { context, volume: context.createGain() };
+    // The clock stands still until the context really runs. If the browser never
+    // lets it, carry on silently: the bars are still worth following.
+    await Promise.race([context.resume().catch(() => {}), new Promise((r) => setTimeout(r, 1000))]);
+    if (run.current !== mine) return;
+    if (context.state === "running") {
+      const latency = context.baseLatency + (context.outputLatency || 0);
+      const volume = playGuide(context, notes, context.currentTime + LEAD_IN_MS / 1000 - latency);
+      volume.gain.value = soundRef.current ? 1 : 0;
+      audio.current = { context, volume };
+    }
     running.current = { notes, startedAt: performance.now() + LEAD_IN_MS };
     timer.current = window.setTimeout(stop, LEAD_IN_MS + notes.at(-1)!.endMs + 1000);
-    setPlaying(true);
   }, [melody, stop]);
 
-  const load = useCallback((next: Melody) => {
+  const toggleSound = useCallback((on: boolean) => {
+    soundRef.current = on;
+    setSound(on);
+    if (audio.current) audio.current.volume.gain.value = on ? 1 : 0;
+  }, []);
+
+  const load = useCallback((next: Melody, isRecorded = false) => {
     const fitted = fitRange(next, LOW_MIDI, HIGH_MIDI);
     if (!fitted) throw new MelodyError("the notes span too many octaves to fit the chart");
     stop();
     setMelody(fitted);
+    setRecorded(isRecorded);
   }, [stop]);
 
   const report = useCallback((err: unknown) => {
@@ -78,6 +111,17 @@ export function useSong() {
     }
   }, [load, report]);
 
+  /** Use what was just sung as the song. */
+  const fromSinging = useCallback((samples: SungSample[], title: string) => {
+    try {
+      load(transcribe(samples, title), true);
+      setParts([]);
+      setError(null);
+    } catch (err) {
+      report(err);
+    }
+  }, [load, report]);
+
   /** Sing another part of the same MIDI file. */
   const choosePart = useCallback((index: number) => {
     try {
@@ -89,7 +133,10 @@ export function useSong() {
     }
   }, [load, parts, report]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => stop, [stop]);
 
-  return { melody, parts, part, playing, error, running, play, stop, open, choosePart };
+  return {
+    melody, parts, part, recorded, playing, sound, error, running,
+    play, stop, open, choosePart, toggleSound, fromSinging,
+  };
 }

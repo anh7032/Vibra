@@ -30,12 +30,17 @@ export interface MicPitch {
   stats: SpikeStats | null;
   /** Last ~6 seconds of pitch, newest last. Read by the canvas each frame. */
   history: React.RefObject<PitchSample[]>;
-  start: () => Promise<void>;
+  /** While this holds a list, every pitch is added to it. */
+  recording: React.RefObject<PitchSample[] | null>;
+  /** Resolves to whether the microphone is on. */
+  start: () => Promise<boolean>;
   stop: () => void;
 }
 
 const FRAME_SIZE = 2048;
 const HISTORY_MS = 6000;
+/** About ten minutes at 60 fps; a forgotten recording must not fill the memory. */
+const MAX_RECORDED = 36_000;
 
 export function useMicPitch(): MicPitch {
   const [status, setStatus] = useState<MicStatus>("idle");
@@ -45,6 +50,7 @@ export function useMicPitch(): MicPitch {
   const [stats, setStats] = useState<SpikeStats | null>(null);
 
   const history = useRef<PitchSample[]>([]);
+  const recording = useRef<PitchSample[] | null>(null);
   const teardown = useRef<(() => void) | null>(null);
 
   const stop = useCallback(() => {
@@ -56,7 +62,7 @@ export function useMicPitch(): MicPitch {
   }, []);
 
   const start = useCallback(async () => {
-    if (teardown.current) return;
+    if (teardown.current) return true;
     setStatus("starting");
     setError(null);
     try {
@@ -91,7 +97,9 @@ export function useMicPitch(): MicPitch {
 
         const smoothed = smoother.push(estimate && estimate.clarity > 0.7 ? estimate.frequency : null);
         const samples = history.current;
-        samples.push({ time: t1, frequency: smoothed });
+        const sample = { time: t1, frequency: smoothed };
+        samples.push(sample);
+        if (recording.current && recording.current.length < MAX_RECORDED) recording.current.push(sample);
         while (samples.length > 0 && t1 - samples[0]!.time > HISTORY_MS) samples.shift();
 
         setFrequency(smoothed);
@@ -120,14 +128,16 @@ export function useMicPitch(): MicPitch {
         history.current = [];
       };
       setStatus("listening");
+      return true;
     } catch (err) {
       const denied = err instanceof DOMException && err.name === "NotAllowedError";
       setStatus(denied ? "denied" : "error");
       setError(err instanceof Error ? err.message : String(err));
+      return false;
     }
   }, []);
 
   useEffect(() => () => teardown.current?.(), []);
 
-  return { status, error, note, frequency, stats, history, start, stop };
+  return { status, error, note, frequency, stats, history, recording, start, stop };
 }
