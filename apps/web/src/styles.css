@@ -11,6 +11,8 @@
   --grid: rgba(244, 239, 230, 0.07);
   --grid-strong: rgba(232, 196, 122, 0.22);
   --grid-faint: rgba(244, 239, 230, 0.025);
+  --note: rgba(185, 178, 198, 0.32);
+  --note-now: rgba(143, 214, 168, 0.6);
   --radius: 18px;
   color-scheme: dark;
 }
@@ -276,6 +278,20 @@ body {
   border-color: var(--accent);
   color: var(--accent-ink);
 }
+
+.song {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.song-title { margin: 0; color: var(--ink-soft); }
+.song-title b { font-weight: 600; color: var(--ink); }
+.song-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.song-btn { min-height: 44px; padding: 10px 18px; font-size: 14px; }
+.song .notice { width: 100%; }
 
 .latency {
   display: flex;
