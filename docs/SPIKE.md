@@ -2,7 +2,7 @@
 
 Mục tiêu: trước khi xây tiếp, biết chắc điện thoại Android đo nốt đủ đúng, đủ nhanh và đủ nhẹ.
 
-Máy test: _(điền: hãng, đời máy, Android mấy)_
+Máy test: POCO X7 Pro, Android 16 (Xiaomi HyperOS 3).
 
 ## 1. Độ chính xác (T2)
 
@@ -25,7 +25,8 @@ Giọng thật: hát một nốt giữ 3 giây, nốt có nhảy không? _(ghi n
 
 | Preset micro | Tần số mẫu | Mẫu mỗi lần gọi | Lần gọi/giây | YIN mỗi khung |
 |---|---|---|---|---|
-| `unprocessed` | 48 kHz | 1024 | ~54 | ~2,5 ms |
+| `unprocessed`, bản đầu (23/12) | 48 kHz | 1024 | 31–44 | 22–32 ms |
+| `unprocessed`, sau khi sửa | | | _chờ đo lại_ | _chờ đo lại_ |
 | `voiceRecognition` | | | | |
 
 Bản web trên laptop (01/12/2026, nốt giả từ oscillator): 48 kHz, YIN khoảng 1,7–2,2 ms mỗi khung, 30–60 khung mỗi giây.
@@ -58,7 +59,8 @@ Nhận xét:
 
 **Giữ Expo + react-native-audio-api** (tạm chốt 12/12/2026; bảng độ chính xác ở mục 1 vẫn chờ đo, #5).
 
-- Hiệu năng đủ: 48 kHz, 1024 mẫu mỗi lần gọi, khoảng 54 lần gọi mỗi giây, YIN khoảng 2,5 ms mỗi khung trên luồng JS.
+- Hiệu năng **chờ đo lại**. Số 2,5 ms ghi ngày 12/12 không đúng khi có tiếng: đo ngày 23/12 là 22–32 ms mỗi khung,
+  vượt mức 21,3 ms cho phép. Thuật toán đã được viết lại để tính ít hơn.
 - Độ trễ khứ hồi khoảng 100–110 ms, đứng yên trong một phiên. Mức này bù được, không cần viết lại phần âm thanh bằng native.
 - Hệ quả cho thiết kế chấm điểm (M2): mỗi phiên hát, máy chấm tự dò độ lệch thời gian tốt nhất giữa giọng hát và giai điệu
   (tìm trong khoảng 0–300 ms), dùng 105 ms làm điểm bắt đầu. Không lưu cứng độ trễ theo máy.
