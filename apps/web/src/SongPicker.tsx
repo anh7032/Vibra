@@ -20,7 +20,7 @@ export function SongPicker({ song }: { song: ReturnType<typeof useSong> }) {
         <input
           ref={input}
           type="file"
-          accept=".json,application/json"
+          accept=".mid,.midi,.json"
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -29,6 +29,17 @@ export function SongPicker({ song }: { song: ReturnType<typeof useSong> }) {
           }}
         />
       </div>
+      {song.parts.length > 1 && (
+        <label className="song-part">
+          Bè để hát
+          <select value={song.part} onChange={(e) => song.choosePart(Number(e.target.value))}>
+            {song.parts.map((p, i) => (
+              <option key={i} value={i}>{p.name} · {p.melody.notes.length} nốt</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <p className="song-hint">Mở được file MIDI (.mid). File chỉ đọc trong trình duyệt, không gửi đi đâu.</p>
       {song.error && <p className="notice" role="alert">Không mở được bài: {song.error}</p>}
     </section>
   );

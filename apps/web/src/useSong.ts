@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import sample from "@vibra/pitch-core/songs/frere-jacques.json";
-import { MelodyError, melodyTimeline, parseMelody, type Melody, type TimedNote } from "@vibra/pitch-core";
+import {
+  MelodyError,
+  fitRange,
+  melodyTimeline,
+  parseMelody,
+  readMidi,
+  type Melody,
+  type MidiPart,
+  type TimedNote,
+} from "@vibra/pitch-core";
 import { HIGH_MIDI, LOW_MIDI } from "./PitchTrace";
 
 /** Time to get ready between pressing play and the first note. */
@@ -16,6 +25,9 @@ export interface RunningSong {
 
 export function useSong() {
   const [melody, setMelody] = useState<Melody>(() => parseMelody(sample));
+  /** The parts of an opened MIDI file, best guess first; empty for other songs. */
+  const [parts, setParts] = useState<MidiPart[]>([]);
+  const [part, setPart] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = useRef<RunningSong | null>(null);
@@ -35,25 +47,49 @@ export function useSong() {
     setPlaying(true);
   }, [melody, stop]);
 
-  /** Read a melody from the user's disk. It stays in this tab and is never uploaded. */
+  const load = useCallback((next: Melody) => {
+    const fitted = fitRange(next, LOW_MIDI, HIGH_MIDI);
+    if (!fitted) throw new MelodyError("the notes span too many octaves to fit the chart");
+    stop();
+    setMelody(fitted);
+  }, [stop]);
+
+  const report = useCallback((err: unknown) => {
+    if (err instanceof SyntaxError) setError("file không phải JSON hợp lệ");
+    else setError(err instanceof Error ? err.message : String(err));
+  }, []);
+
+  /** Read a melody or MIDI file from the user's disk. It stays in this tab and is never uploaded. */
   const open = useCallback(async (file: File) => {
     try {
       if (file.size > MAX_FILE_BYTES) throw new MelodyError("file is larger than 2 MB");
-      const next = parseMelody(JSON.parse(await file.text()));
-      if (next.notes.some((n) => n.midi < LOW_MIDI || n.midi > HIGH_MIDI)) {
-        throw new MelodyError(`notes must be from ${LOW_MIDI} (Mi2) to ${HIGH_MIDI} (Đô6) to fit the chart`);
+      if (/\.midi?$/i.test(file.name)) {
+        const found = readMidi(new Uint8Array(await file.arrayBuffer()), file.name.replace(/\.midi?$/i, "") || "MIDI");
+        load(found[0]!.melody);
+        setParts(found);
+      } else {
+        load(parseMelody(JSON.parse(await file.text())));
+        setParts([]);
       }
-      stop();
-      setMelody(next);
+      setPart(0);
       setError(null);
     } catch (err) {
-      if (err instanceof MelodyError) setError(err.message);
-      else if (err instanceof SyntaxError) setError("file không phải JSON hợp lệ");
-      else setError(err instanceof Error ? err.message : String(err));
+      report(err);
     }
-  }, [stop]);
+  }, [load, report]);
+
+  /** Sing another part of the same MIDI file. */
+  const choosePart = useCallback((index: number) => {
+    try {
+      load(parts[index]!.melody);
+      setPart(index);
+      setError(null);
+    } catch (err) {
+      report(err);
+    }
+  }, [load, parts, report]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  return { melody, playing, error, running, play, stop, open };
+  return { melody, parts, part, playing, error, running, play, stop, open, choosePart };
 }

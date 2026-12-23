@@ -291,7 +291,19 @@ body {
 .song-title b { font-weight: 600; color: var(--ink); }
 .song-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .song-btn { min-height: 44px; padding: 10px 18px; font-size: 14px; }
-.song .notice { width: 100%; }
+.song .notice, .song-hint, .song-part { width: 100%; }
+.song-hint { margin: 0; font-size: 13px; color: var(--ink-faint); }
+.song-part { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-soft); }
+.song-part select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-raised);
+  color: var(--ink);
+  font: inherit;
+}
 
 .latency {
   display: flex;
