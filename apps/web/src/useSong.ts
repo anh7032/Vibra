@@ -5,14 +5,17 @@ import {
   fitRange,
   melodyTimeline,
   parseMelody,
+  scoreSinging,
   readMidi,
   transcribe,
   type Melody,
   type MidiPart,
+  type SongScore,
   type SungSample,
   type TimedNote,
 } from "@vibra/pitch-core";
 import { playGuide } from "./guide";
+import type { PitchSample } from "./useMicPitch";
 import { HIGH_MIDI, LOW_MIDI } from "./PitchTrace";
 
 /** Time to get ready between pressing play and the first note. */
@@ -26,7 +29,8 @@ export interface RunningSong {
   startedAt: number;
 }
 
-export function useSong() {
+/** `recording` is the microphone's list to fill while a song runs, see `useMicPitch`. */
+export function useSong(recording: React.RefObject<PitchSample[] | null>) {
   const [melody, setMelody] = useState<Melody>(() => parseMelody(sample));
   /** The parts of an opened MIDI file, best guess first; empty for other songs. */
   const [parts, setParts] = useState<MidiPart[]>([]);
@@ -35,6 +39,8 @@ export function useSong() {
   const [error, setError] = useState<string | null>(null);
   /** True for a melody made by singing, until another song is opened: it exists only in this tab. */
   const [recorded, setRecorded] = useState(false);
+  /** Score of the last take; "no-voice" when nothing was heard. */
+  const [result, setResult] = useState<SongScore | "no-voice" | null>(null);
   const [sound, setSound] = useState(true);
   const soundRef = useRef(true);
   const audio = useRef<{ context: AudioContext; volume: GainNode } | null>(null);
@@ -43,18 +49,37 @@ export function useSong() {
   const running = useRef<RunningSong | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
+  /** End the song without a score. */
   const stop = useCallback(() => {
     run.current++;
     window.clearTimeout(timer.current);
     void audio.current?.context.close();
     audio.current = null;
     running.current = null;
+    recording.current = null;
     setPlaying(false);
-  }, []);
+  }, [recording]);
+
+  /** End the song and score what was sung, counting only the notes that have passed. */
+  const finish = useCallback(() => {
+    const song = running.current;
+    const samples = recording.current ?? [];
+    stop();
+    if (!song) return;
+    const elapsed = performance.now() - song.startedAt;
+    const notes = song.notes.filter((n) => n.endMs <= elapsed);
+    if (notes.length === 0) return;
+    setResult(
+      samples.some((s) => s.frequency !== null)
+        ? scoreSinging(notes, samples.map((s) => ({ ...s, time: s.time - song.startedAt })))
+        : "no-voice",
+    );
+  }, [recording, stop]);
 
   const play = useCallback(async () => {
     stop();
     const mine = run.current;
+    setResult(null);
     setPlaying(true);
     const notes = melodyTimeline(melody);
     const context = new AudioContext();
@@ -70,8 +95,9 @@ export function useSong() {
       audio.current = { context, volume };
     }
     running.current = { notes, startedAt: performance.now() + LEAD_IN_MS };
-    timer.current = window.setTimeout(stop, LEAD_IN_MS + notes.at(-1)!.endMs + 1000);
-  }, [melody, stop]);
+    recording.current = [];
+    timer.current = window.setTimeout(finish, LEAD_IN_MS + notes.at(-1)!.endMs + 1000);
+  }, [finish, melody, recording, stop]);
 
   const toggleSound = useCallback((on: boolean) => {
     soundRef.current = on;
@@ -84,6 +110,7 @@ export function useSong() {
     if (!fitted) throw new MelodyError("the notes span too many octaves to fit the chart");
     stop();
     setMelody(fitted);
+    setResult(null);
     setRecorded(isRecorded);
   }, [stop]);
 
@@ -136,7 +163,7 @@ export function useSong() {
   useEffect(() => stop, [stop]);
 
   return {
-    melody, parts, part, recorded, playing, sound, error, running,
-    play, stop, open, choosePart, toggleSound, fromSinging,
+    melody, parts, part, recorded, playing, sound, error, result, running,
+    play, stop, finish, open, choosePart, toggleSound, fromSinging,
   };
 }

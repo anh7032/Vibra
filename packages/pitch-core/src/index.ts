@@ -11,3 +11,5 @@ export { readMidi } from "./midi";
 export type { MidiPart } from "./midi";
 export { transcribe } from "./transcribe";
 export type { SungSample } from "./transcribe";
+export { scoreSinging } from "./score";
+export type { PhraseScore, SongScore } from "./score";
